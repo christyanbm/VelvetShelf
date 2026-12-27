@@ -1,0 +1,26 @@
+:root { color-scheme: dark; --bg: #1d1a2b; --panel: #2a2640; --text: #f2eefc; --muted: #a9a2c3; --accent: #ffc857; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", sans-serif; }
+header { display: flex; gap: 12px; align-items: center; }
+h1 { margin: 0 auto 0 0; font: 700 28px "Bahnschrift", "Segoe UI", sans-serif; }
+input, select, button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid #4a4468; border-radius: 4px; padding: 7px 12px; }
+button { cursor: pointer; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#status { color: var(--muted); min-height: 1.5em; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px 18px; }
+.cover { display: grid; place-items: center; width: 100%; aspect-ratio: 2/3; padding: 0; overflow: hidden; }
+.cover:hover { border-color: var(--accent); }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.cover b { padding: 12px; font-size: 20px; overflow-wrap: anywhere; }
+h2 { margin: 8px 0 0; font-size: 15px; }
+small { color: var(--muted); margin-right: 10px; }
+article > button:last-child { padding: 2px 8px; font-size: 13px; }
+dialog { width: min(440px, 90vw); background: var(--bg); color: var(--text); border: 1px solid #4a4468; border-radius: 8px; }
+dialog::backdrop { background: #000a; }
+label { display: grid; gap: 4px; margin-bottom: 14px; }
+label span { display: flex; gap: 8px; }
+label span input { flex: 1; min-width: 0; }
+menu { display: flex; gap: 8px; justify-content: flex-end; padding: 0; }
+#remove { margin-right: auto; }
+[hidden] { display: none; }
+h1 img { display: block; height: 48px; }

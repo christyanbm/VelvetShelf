@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <title>Velvet Shelf</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header>
+    <h1>Mis juegos <img src="icons/velvet-shelf-logo.png" alt="Velvet Shelf"></h1>
+    <input id="search" type="search" placeholder="Buscar juego" aria-label="Buscar juego">
+    <button id="add" class="primary">Agregar juego</button>
+  </header>
+  <p id="status" role="status"></p>
+  <main id="grid"></main>
+  <dialog id="dlg">
+    <form id="form" method="dialog">
+      <label>Ejecutable <span><input name="exe" readonly required><button type="button"
+            id="pickExe">Elegir</button></span></label>
+      <label>Nombre <input name="title" required></label>
+      <label>Motor <select name="engine">
+          <option>Ren'Py</option>
+          <option>Unity</option>
+          <option>Godot</option>
+          <option>RPG Maker</option>
+          <option>Otro</option>
+        </select></label>
+      <label>Carátula (opcional) <span><input name="cover" readonly><button type="button"
+            id="pickCover">Elegir</button></span></label>
+      <menu>
+        <button type="button" id="remove">Quitar de la biblioteca</button>
+        <button type="button" id="cancel">Cancelar</button>
+        <button class="primary">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+  <script src="main.js"></script>
+</body>
+
+</html>

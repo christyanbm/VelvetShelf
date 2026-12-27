@@ -1,0 +1,20 @@
+[package]
+name = "biblioteca-juegos"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset", "image-png"] }
+tauri-plugin-dialog = "2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+strip = true        # quita símbolos de depuración
+lto = true          # optimiza entre todas las dependencias
+codegen-units = 1   # mejor optimización, compila más lento
+opt-level = "s"     # prioriza el tamaño
+panic = "abort"     # elimina el código de recuperación de errores fatales

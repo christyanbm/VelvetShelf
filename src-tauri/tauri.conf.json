@@ -1,0 +1,21 @@
+{
+  "productName": "Velvet Shelf",
+  "mainBinaryName": "VelvetShelf",
+  "version": "0.1.0",
+  "identifier": "com.kittyzero.velvetshelf",
+  "build": { "frontendDist": "../src" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "Velvet Shelf", "width": 1100, "height": 720 }],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost; connect-src ipc: http://ipc.localhost",
+      "assetProtocol": { "enable": true, "scope": ["$APPDATA/covers/*"] }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "nsis",
+    "icon": ["icons/velvet-shelf-icon.png", "icons/velvet-shelf.ico"],
+    "windows": { "webviewInstallMode": { "type": "embedBootstrapper" } }
+  }
+}
