@@ -11,6 +11,6 @@
     npm run tauri build    # crear instalador en src-tauri/target/release/bundle/nsis
 
 La primera compilación necesita internet. La app instalada funciona sin conexión.
-La base de datos y las carátulas se guardan en %APPDATA%\com.christian.bibliotecajuegos
+La base de datos y las carátulas se guardan en %APPDATA%\com.usuario.bibliotecajuegos
 # VelvetShelf
 # VelvetShelf
