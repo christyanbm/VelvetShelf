@@ -3,39 +3,104 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Velvet Shelf</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Velvet Shelf — Biblioteca Principal</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
-  <header>
-    <h1>Mis juegos <img src="icons/velvet-shelf-logo.png" alt="Velvet Shelf"></h1>
-    <input id="search" type="search" placeholder="Buscar juego" aria-label="Buscar juego">
-    <button id="add" class="primary">Agregar juego</button>
-  </header>
-  <p id="status" role="status"></p>
-  <main id="grid"></main>
-  <dialog id="dlg">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-content">
+        <a class="brand" href="#biblioteca" aria-label="Velvet Shelf, ir a la biblioteca">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="4" y="4" width="6" height="14" rx="1.5" fill="currentColor"></rect>
+              <rect x="12" y="6" width="8" height="12" rx="1.5" fill="#ffc857"></rect>
+              <path d="M3 20H21" fill="none" stroke="#ffecf1" stroke-width="1.75" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <span class="brand-name">Velvet Shelf</span>
+        </a>
+
+        <form id="library-search-form" class="search" role="search" onsubmit="return false;">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <input id="search" type="search" placeholder="Buscar por título o motor..." aria-label="Buscar juegos en la biblioteca">
+        </form>
+
+        <button id="add" class="button button-primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <span>Agregar juego</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="biblioteca" class="library">
+      <p id="status" class="status" role="status"></p>
+      <div id="grid" class="games-grid"></div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+          <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+        </svg>
+        <p id="empty-title" class="empty-title">No se encontraron carátulas</p>
+        <p id="empty-description" class="empty-description">Prueba con otro nombre o motor de juego.</p>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="dlg" aria-labelledby="dialog-title">
     <form id="form" method="dialog">
-      <label>Ejecutable <span><input name="exe" readonly required><button type="button"
-            id="pickExe">Elegir</button></span></label>
-      <label>Nombre <input name="title" required></label>
-      <label>Motor <select name="engine">
+      <h2 id="dialog-title">Editar juego</h2>
+
+      <label>
+        Ejecutable
+        <span class="field-row">
+          <input name="exe" readonly required>
+          <button type="button" id="pickExe" class="button button-secondary">Elegir</button>
+        </span>
+      </label>
+
+      <label>
+        Nombre
+        <input name="title" required>
+      </label>
+
+      <label>
+        Motor
+        <select name="engine">
           <option>Ren'Py</option>
           <option>Unity</option>
           <option>Godot</option>
           <option>RPG Maker</option>
+          <option>TyranoBuilder</option>
+          <option>HTML5</option>
           <option>Otro</option>
-        </select></label>
-      <label>Carátula (opcional) <span><input name="cover" readonly><button type="button"
-            id="pickCover">Elegir</button></span></label>
+        </select>
+      </label>
+
+      <label>
+        Carátula (opcional)
+        <span class="field-row">
+          <input name="cover" readonly>
+          <button type="button" id="pickCover" class="button button-secondary">Elegir</button>
+        </span>
+      </label>
+
       <menu>
-        <button type="button" id="remove">Quitar de la biblioteca</button>
-        <button type="button" id="cancel">Cancelar</button>
-        <button class="primary">Guardar</button>
+        <button type="button" id="remove" class="button button-danger" hidden>Quitar de la biblioteca</button>
+        <button type="button" id="cancel" class="button button-secondary">Cancelar</button>
+        <button class="button button-primary">Guardar</button>
       </menu>
     </form>
   </dialog>
+
   <script src="main.js"></script>
 </body>
 

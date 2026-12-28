@@ -1,70 +1,207 @@
 const { invoke, convertFileSrc } = window.__TAURI__.core;
 const { open, ask } = window.__TAURI__.dialog;
-const $ = (s) => document.querySelector(s);
-const form = $('#form'), dlg = $('#dlg');
-let games = [], editing = null;
+const $ = (selector) => document.querySelector(selector);
+const form = $('#form');
+const dlg = $('#dlg');
+let games = [];
+let editing = null;
 
-const say = (msg) => { $('#status').textContent = msg; };
+const say = (message) => {
+  $('#status').textContent = message;
+};
+
 const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
-function render() {
-  const term = $('#search').value.toLowerCase();
-  const shown = games.filter((g) => g.name.toLowerCase().includes(term));
-  $('#grid').replaceChildren(...shown.map((g) => {
-    const card = el('article');
-    const play = el('button', { className: 'cover', title: `Jugar ${g.name}` });
-    play.append(g.cover ? el('img', { src: convertFileSrc(g.cover), alt: g.name }) : el('b', { textContent: g.name }));
-    play.onclick = async () => {
-      try { await invoke('launch_game', { id: g.id }); say(`Iniciando ${g.name}`); }
-      catch (e) { say(`No se pudo iniciar ${g.name}. Revisa el ejecutable en Editar. (${e})`); }
+function iconEdit() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Zm9-12 4 4');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '1.8');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
+  svg.append(path);
+  return svg;
+}
+
+function createCard(game) {
+  const card = el('article', { className: 'game-card' });
+  card.dataset.title = game.name.toLowerCase();
+  card.dataset.engine = game.engine.toLowerCase();
+
+  const play = el('button', {
+    className: 'cover',
+    title: `Jugar ${game.name}`,
+    type: 'button',
+  });
+  play.setAttribute('aria-label', `Jugar ${game.name}`);
+
+  if (game.cover) {
+    const img = el('img', {
+      src: convertFileSrc(game.cover),
+      alt: `Carátula de ${game.name}`,
+    });
+    img.onerror = () => {
+      img.replaceWith(el('span', {
+        className: 'cover-fallback',
+        textContent: game.name,
+      }));
     };
-    const edit = el('button', { textContent: 'Editar' });
-    edit.onclick = () => openForm(g);
-    card.append(play, el('h2', { textContent: g.name }), el('small', { textContent: g.engine }), edit);
-    return card;
+    play.append(img);
+  } else {
+    play.append(el('span', {
+      className: 'cover-fallback',
+      textContent: game.name,
+    }));
+  }
+
+  play.onclick = async () => {
+    try {
+      await invoke('launch_game', { id: game.id });
+      say(`Iniciando ${game.name}`);
+    } catch (error) {
+      say(`No se pudo iniciar ${game.name}. Revisa el ejecutable en Editar. (${error})`);
+    }
+  };
+
+  const content = el('div', { className: 'game-content' });
+  content.append(el('h2', {
+    className: 'game-title',
+    textContent: game.name,
   }));
-  if (!shown.length) say(games.length ? 'Ningún juego coincide con la búsqueda.' : 'Tu biblioteca está vacía. Agrega tu primer juego.');
+
+  const footer = el('footer', { className: 'game-footer' });
+  footer.append(el('span', {
+    className: 'engine',
+    textContent: game.engine,
+  }));
+
+  const edit = el('button', {
+    className: 'edit-button',
+    type: 'button',
+  });
+  edit.append(iconEdit(), el('span', { textContent: 'Editar' }));
+  edit.onclick = () => openForm(game);
+  footer.append(edit);
+  content.append(footer);
+  card.append(play, content);
+  return card;
+}
+
+function render() {
+  const term = $('#search').value.trim().toLowerCase();
+  const shown = games.filter((game) =>
+    game.name.toLowerCase().includes(term)
+    || game.engine.toLowerCase().includes(term)
+  );
+
+  $('#grid').replaceChildren(...shown.map(createCard));
+  const empty = shown.length === 0;
+  $('#empty-state').hidden = !empty;
+
+  if (empty) {
+    const isSearch = term.length > 0;
+    $('#empty-title').textContent = isSearch
+      ? 'No se encontraron carátulas'
+      : 'Tu biblioteca está vacía';
+    $('#empty-description').textContent = isSearch
+      ? 'Prueba con otro nombre o motor de juego.'
+      : 'Agrega tu primer juego con el botón Agregar juego.';
+    say(isSearch
+      ? 'Ningún juego coincide con la búsqueda.'
+      : 'Tu biblioteca está vacía. Agrega tu primer juego.');
+  } else {
+    say('');
+  }
 }
 
 async function load() {
-  try { games = await invoke('list_games'); say(''); render(); }
-  catch (e) { say(`No se pudo leer la biblioteca: ${e}`); }
+  try {
+    games = await invoke('list_games');
+    render();
+  } catch (error) {
+    say(`No se pudo leer la biblioteca: ${error}`);
+  }
+}
+
+function field(name) {
+  return form.elements.namedItem(name);
 }
 
 function openForm(game) {
   editing = game;
   form.reset();
   if (game) {
-    form.exe.value = game.exe; form.title.value = game.name;
-    form.engine.value = game.engine; form.cover.value = game.cover;
+    field('exe').value = game.exe;
+    field('title').value = game.name;
+    field('engine').value = game.engine;
+    field('cover').value = game.cover;
   }
   $('#remove').hidden = !game;
+  $('#dialog-title').textContent = game ? 'Editar juego' : 'Agregar juego';
   dlg.showModal();
 }
 
 $('#pickExe').onclick = async () => {
-  const path = await open({ filters: [{ name: 'Juego', extensions: ['exe'] }] });
+  const path = await open({
+    filters: [{ name: 'Juego', extensions: ['exe'] }],
+  });
   if (!path) return;
-  form.exe.value = path;
-  if (!form.title.value) form.title.value = path.split(/[\\/]/).pop().replace(/\.exe$/i, '');
+  field('exe').value = path;
+  if (!field('title').value) {
+    field('title').value = path
+      .split(/[\\/]/)
+      .pop()
+      .replace(/\.exe$/i, '');
+  }
 };
+
 $('#pickCover').onclick = async () => {
-  const path = await open({ filters: [{ name: 'Imagen', extensions: ['png', 'jpg', 'jpeg', 'webp'] }] });
-  if (path) form.cover.value = path;
+  const path = await open({
+    filters: [{ name: 'Imagen', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+  });
+  if (path) field('cover').value = path;
 };
-form.onsubmit = async (ev) => {
-  ev.preventDefault();
-  if (!form.exe.value) return alert('Elige el ejecutable del juego.');
-  const game = { id: editing?.id ?? null, name: form.title.value.trim(), exe: form.exe.value, engine: form.engine.value, cover: form.cover.value };
-  try { await invoke('save_game', { game }); dlg.close(); load(); }
-  catch (e) { alert(`No se pudo guardar: ${e}`); }
+
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  if (!field('exe').value) {
+    alert('Elige el ejecutable del juego.');
+    return;
+  }
+
+  const game = {
+    id: editing?.id ?? null,
+    name: field('title').value.trim(),
+    exe: field('exe').value,
+    engine: field('engine').value,
+    cover: field('cover').value,
+  };
+
+  try {
+    await invoke('save_game', { game });
+    dlg.close();
+    await load();
+  } catch (error) {
+    alert(`No se pudo guardar: ${error}`);
+  }
 };
+
 $('#remove').onclick = async () => {
   if (!(await ask(`¿Quitar ${editing.name}? Los archivos del juego no se borran.`))) return;
-  try { await invoke('remove_game', { id: editing.id }); dlg.close(); load(); }
-  catch (e) { alert(`No se pudo quitar: ${e}`); }
+  try {
+    await invoke('remove_game', { id: editing.id });
+    dlg.close();
+    await load();
+  } catch (error) {
+    alert(`No se pudo quitar: ${error}`);
+  }
 };
+
 $('#add').onclick = () => openForm(null);
 $('#cancel').onclick = () => dlg.close();
-$('#search').oninput = () => { say(''); render(); };
+$('#search').oninput = render;
 load();
