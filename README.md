@@ -13,4 +13,4 @@
 La primera compilación necesita internet. La app instalada funciona sin conexión.
 La base de datos y las carátulas se guardan en %APPDATA%\com.usuario.bibliotecajuegos
 # VelvetShelf
-# VelvetShelf
+
